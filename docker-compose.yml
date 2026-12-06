@@ -56,8 +56,9 @@ services:
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: 6RHL8hKl2XmqKTmxeXOS
+    # on the loopback interface only (every port): for development only, not reachable from the network
     ports:
-      - '27017:27017'
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo:/data/db
   postgres:
@@ -69,7 +70,7 @@ services:
       POSTGRES_USER: root
       POSTGRES_PASSWORD: 82fJ1z90aeRFAAhHTM1s
     ports:
-      - '5432:5432'
+      - "127.0.0.1:5432:5432"
     volumes:
       - postgres:/var/lib/postgresql
 
