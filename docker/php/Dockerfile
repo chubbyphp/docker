@@ -2,6 +2,9 @@ FROM rockylinux/rockylinux:10
 
 SHELL ["/bin/bash", "-c"]
 
+# the default of 3 parallel downloads lets a single slow file stall dnf
+RUN echo 'max_parallel_downloads=10' >> /etc/dnf/dnf.conf
+
 RUN dnf upgrade -y --refresh
 
 RUN dnf install -y epel-release https://rpms.remirepo.net/enterprise/remi-release-10.rpm
