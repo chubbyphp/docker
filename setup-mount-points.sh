@@ -2,11 +2,11 @@
 # Creates every file/dir that docker-compose.yml bind-mounts, so docker does not
 # turn missing files into directories. Existing files are never overwritten.
 #
-# Shell, git and ssh files live in the host home (~), the coding agent
-# (LLM) dirs live in .home within this repository (git-ignored).
+# Git and ssh files live in the host home (~), the shell files and the coding
+# agent dirs live in .home within this repository (git-ignored).
 set -eu
 
-LLM_HOME="$(cd "$(dirname "$0")" && pwd)/.home"
+DOCKER_HOME="$(cd "$(dirname "$0")" && pwd)/.home"
 
 # writes stdin into the given file, unless it already exists
 seed() {
@@ -17,13 +17,15 @@ seed() {
     fi
 }
 
+mkdir -p "$DOCKER_HOME"
+
 # bash
-touch ~/.bash_docker
-touch ~/.bash_history
+touch "$DOCKER_HOME/.bash_docker" "$DOCKER_HOME/.bash_history"
+chmod 600 "$DOCKER_HOME/.bash_docker" "$DOCKER_HOME/.bash_history"
 
 # zsh
-touch ~/.zsh_docker
-touch ~/.zsh_history
+touch "$DOCKER_HOME/.zsh_docker" "$DOCKER_HOME/.zsh_history"
+chmod 600 "$DOCKER_HOME/.zsh_docker" "$DOCKER_HOME/.zsh_history"
 
 # git
 touch ~/.gitconfig
@@ -34,9 +36,9 @@ mkdir -p ~/.ssh
 touch ~/.ssh/github.pub
 
 # antigravity (lives within ~/.gemini, next to gemini, plus ~/.config/antigravity)
-mkdir -p "$LLM_HOME/.gemini/antigravity-cli" "$LLM_HOME/.config/antigravity"
+mkdir -p "$DOCKER_HOME/.gemini/antigravity-cli" "$DOCKER_HOME/.config/antigravity"
 
-seed "$LLM_HOME/.gemini/antigravity-cli/settings.json" <<'EOF'
+seed "$DOCKER_HOME/.gemini/antigravity-cli/settings.json" <<'EOF'
 {
     "allowNonWorkspaceAccess": true,
     "colorScheme": "terminal",
@@ -49,14 +51,14 @@ seed "$LLM_HOME/.gemini/antigravity-cli/settings.json" <<'EOF'
 EOF
 
 chmod 700 \
-    "$LLM_HOME/.gemini/antigravity-cli" \
-    "$LLM_HOME/.config/antigravity"
-chmod 600 "$LLM_HOME/.gemini/antigravity-cli/settings.json"
+    "$DOCKER_HOME/.gemini/antigravity-cli" \
+    "$DOCKER_HOME/.config/antigravity"
+chmod 600 "$DOCKER_HOME/.gemini/antigravity-cli/settings.json"
 
 # claude
-mkdir -p "$LLM_HOME/.claude"
+mkdir -p "$DOCKER_HOME/.claude"
 
-seed "$LLM_HOME/.claude/settings.json" <<'EOF'
+seed "$DOCKER_HOME/.claude/settings.json" <<'EOF'
 {
     "fileCheckpointingEnabled": false,
     "permissions": {
@@ -69,13 +71,13 @@ seed "$LLM_HOME/.claude/settings.json" <<'EOF'
 }
 EOF
 
-chmod 700 "$LLM_HOME/.claude"
-chmod 600 "$LLM_HOME/.claude/settings.json"
+chmod 700 "$DOCKER_HOME/.claude"
+chmod 600 "$DOCKER_HOME/.claude/settings.json"
 
 # codex
-mkdir -p "$LLM_HOME/.codex"
+mkdir -p "$DOCKER_HOME/.codex"
 
-seed "$LLM_HOME/.codex/config.toml" <<'EOF'
+seed "$DOCKER_HOME/.codex/config.toml" <<'EOF'
 approval_policy = "never"
 sandbox_mode = "danger-full-access"
 
@@ -83,13 +85,13 @@ sandbox_mode = "danger-full-access"
 hide_full_access_warning = true
 EOF
 
-chmod 700 "$LLM_HOME/.codex"
-chmod 600 "$LLM_HOME/.codex/config.toml"
+chmod 700 "$DOCKER_HOME/.codex"
+chmod 600 "$DOCKER_HOME/.codex/config.toml"
 
 # gemini
-mkdir -p "$LLM_HOME/.gemini"
+mkdir -p "$DOCKER_HOME/.gemini"
 
-seed "$LLM_HOME/.gemini/settings.json" <<'EOF'
+seed "$DOCKER_HOME/.gemini/settings.json" <<'EOF'
 {
     "general": {
         "checkpointing": {
@@ -109,13 +111,13 @@ seed "$LLM_HOME/.gemini/settings.json" <<'EOF'
 }
 EOF
 
-chmod 700 "$LLM_HOME/.gemini"
-chmod 600 "$LLM_HOME/.gemini/settings.json"
+chmod 700 "$DOCKER_HOME/.gemini"
+chmod 600 "$DOCKER_HOME/.gemini/settings.json"
 
 # opencode
-mkdir -p "$LLM_HOME/.config/opencode" "$LLM_HOME/.local/share/opencode"
+mkdir -p "$DOCKER_HOME/.config/opencode" "$DOCKER_HOME/.local/share/opencode"
 
-seed "$LLM_HOME/.config/opencode/opencode.jsonc" <<'EOF'
+seed "$DOCKER_HOME/.config/opencode/opencode.jsonc" <<'EOF'
 {
     "$schema": "https://opencode.ai/config.json",
     "permission": {
@@ -124,7 +126,7 @@ seed "$LLM_HOME/.config/opencode/opencode.jsonc" <<'EOF'
 }
 EOF
 
-seed "$LLM_HOME/.config/opencode/tui.json" <<'EOF'
+seed "$DOCKER_HOME/.config/opencode/tui.json" <<'EOF'
 {
     "$schema": "https://opencode.ai/tui.json",
     "theme": "system",
@@ -133,16 +135,16 @@ seed "$LLM_HOME/.config/opencode/tui.json" <<'EOF'
 EOF
 
 chmod 700 \
-    "$LLM_HOME/.config/opencode" \
-    "$LLM_HOME/.local/share/opencode"
+    "$DOCKER_HOME/.config/opencode" \
+    "$DOCKER_HOME/.local/share/opencode"
 chmod 600 \
-    "$LLM_HOME/.config/opencode/opencode.jsonc" \
-    "$LLM_HOME/.config/opencode/tui.json"
+    "$DOCKER_HOME/.config/opencode/opencode.jsonc" \
+    "$DOCKER_HOME/.config/opencode/tui.json"
 
 # pi (configured packages get installed on startup)
-mkdir -p "$LLM_HOME/.pi/agent"
+mkdir -p "$DOCKER_HOME/.pi/agent"
 
-seed "$LLM_HOME/.pi/agent/settings.json" <<'EOF'
+seed "$DOCKER_HOME/.pi/agent/settings.json" <<'EOF'
 {
     "packages": [
         "git:github.com/huggingface/pi-llama"
@@ -150,5 +152,5 @@ seed "$LLM_HOME/.pi/agent/settings.json" <<'EOF'
 }
 EOF
 
-chmod 700 "$LLM_HOME/.pi/agent"
-chmod 600 "$LLM_HOME/.pi/agent/settings.json"
+chmod 700 "$DOCKER_HOME/.pi/agent"
+chmod 600 "$DOCKER_HOME/.pi/agent/settings.json"
